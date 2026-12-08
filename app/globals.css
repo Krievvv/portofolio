@@ -1,26 +1,240 @@
 @import "tailwindcss";
 
+@theme {
+  --color-pure: #FFFFFF;
+  --color-offwhite: #FAFAFA;
+  --color-heading: #18181B;
+  --color-bodytext: #52525B;
+  --color-hairline: #E4E4E7;
+  --color-cobalt: #2563EB;
+  --color-emerald: #059669;
+
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --split-x: 50%;
+  --slant: 5.5%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), 'Inter', system-ui, sans-serif;
+  background-color: #FFFFFF;
+  color: #52525B;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-plus-jakarta), 'Plus Jakarta Sans', var(--font-inter), 'Inter', system-ui, sans-serif;
+}
+
+/* Top Hairline Page Transition Progress Bar */
+#page-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #18181B 0%, #2563EB 60%, #059669 100%);
+  z-index: 100;
+  opacity: 0;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+/* Navbar Sliding Active Underline */
+#nav-active-indicator {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background-color: #18181B;
+  border-radius: 999px;
+  transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  pointer-events: none;
+}
+
+/* Page View Transitions & Route Fade Entrance */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition-enter {
+  animation: pageFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.page-view {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.page-view.active {
+  display: block;
+  opacity: 1;
+}
+.page-view.exiting {
+  opacity: 0;
+}
+
+/* Above-the-fold Pure CSS Entrance Animations (Zero Hydration Delay) */
+@keyframes enterFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes enterFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes enterFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-left {
+  animation: enterFromLeft 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.enter-right {
+  animation: enterFromRight 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.enter-bottom {
+  animation: enterFromBottom 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+/* Directional & Staggered Reveal Animations (Smooth & Calmer Pace) */
+.anim-from-left,
+.anim-from-right,
+.anim-from-bottom,
+.stagger-item {
+  opacity: 0;
+  transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.anim-from-left { transform: translateX(-34px); }
+.anim-from-right { transform: translateX(34px); }
+.anim-from-bottom { transform: translateY(28px); }
+.stagger-item { transform: translateY(22px); }
+
+.anim-from-left.in-view,
+.anim-from-right.in-view,
+.anim-from-bottom.in-view,
+.stagger-item.in-view {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* Diagonal Split-Hover Clip Layers */
+#layer-fullstack {
+  clip-path: polygon(
+    0 0,
+    calc(var(--split-x) + var(--slant)) 0,
+    calc(var(--split-x) - var(--slant)) 100%,
+    0 100%
+  );
+  will-change: clip-path;
+}
+#layer-backend {
+  clip-path: polygon(
+    calc(var(--split-x) + var(--slant)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--split-x) - var(--slant)) 100%
+  );
+  will-change: clip-path;
+}
+
+/* Smooth Interactive Hero Motion */
+#portrait-wrapper {
+  will-change: transform;
+}
+#hero-text-left,
+#hero-text-right {
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Subtle Hero Architectural Dot Grid */
+.hero-dot-bg {
+  background-image: radial-gradient(#E4E4E7 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* About Charts Animations */
+.donut-segment {
+  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.25s ease, opacity 0.25s ease;
+}
+.skill-bar-fill {
+  width: 0%;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Print Styles for Resume Modal */
+@media print {
+  body * { visibility: hidden; }
+  #resume-print-area, #resume-print-area * { visibility: visible; }
+  #resume-print-area {
+    position: fixed;
+    inset: 0;
+    background: #FFFFFF;
+    padding: 24px;
+    box-shadow: none;
+  }
+  .no-print { display: none !important; }
+}
+
+/* Accessibility: Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-enter,
+  .enter-left,
+  .enter-right,
+  .enter-bottom,
+  .page-view,
+  .anim-from-left,
+  .anim-from-right,
+  .anim-from-bottom,
+  .stagger-item,
+  #portrait-wrapper,
+  #layer-fullstack,
+  #layer-backend,
+  #hero-text-left,
+  #hero-text-right,
+  #nav-active-indicator,
+  #page-progress-bar,
+  .skill-bar-fill,
+  .donut-segment {
+    transition: none !important;
+    animation: none !important;
+  }
 }
